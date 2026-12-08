@@ -12,6 +12,10 @@ export function EditorialCurtain({ brandName = "Sagasraa" }: { brandName?: strin
   const [phase, setPhase] = useState<"hidden" | "visible" | "exiting">("hidden");
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
     try {
       if (sessionStorage.getItem("sagasraa_curtain_seen") === "1") {
         return;

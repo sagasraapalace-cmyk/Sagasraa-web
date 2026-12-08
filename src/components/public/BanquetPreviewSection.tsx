@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import clsx from "clsx";
 import type { SectionContent } from "@/types/cms";
 import type { MediaAsset } from "@/types/database";
@@ -91,8 +91,11 @@ export function BanquetPreviewSection({
   }, [assets, primaryMedia, secondaryMedia]);
 
   const sectionRef = useRef<HTMLElement | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const [scrollPos, setScrollPos] = useState(0);
   const [isDesktop, setIsDesktop] = useState(false);
+  const [isInView, setIsInView] = useState(false);
+  const [autoPausedUntil, setAutoPausedUntil] = useState(0);
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
@@ -101,6 +104,33 @@ export function BanquetPreviewSection({
     mq.addEventListener("change", updateMatch);
     return () => mq.removeEventListener("change", updateMatch);
   }, []);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          setIsInView(entry.isIntersecting);
+        }
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (isDesktop || !isInView || views.length <= 1) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const interval = setInterval(() => {
+      if (Date.now() < autoPausedUntil) return;
+      setScrollPos((prev) => (Math.round(prev) + 1) % views.length);
+    }, 4500);
+
+    return () => clearInterval(interval);
+  }, [isDesktop, isInView, views.length, autoPausedUntil]);
 
   useEffect(() => {
     if (!isDesktop) return;
@@ -141,6 +171,7 @@ export function BanquetPreviewSection({
 
   const handleTabClick = (idx: number) => {
     if (!isDesktop || !sectionRef.current) {
+      setAutoPausedUntil(Date.now() + 8000);
       setScrollPos(idx);
       return;
     }
@@ -251,9 +282,34 @@ export function BanquetPreviewSection({
             </div>
           </div>
 
-          {/* Scroll-driven Sliding + Cross-fading Showcase Frame (Edge-Bleed on Desktop) */}
+          {/* Scroll-driven Sliding + Cross-fading Showcase Frame (Edge-Bleed on Desktop, Swipeable on Mobile) */}
           <figure className="lg:-mr-[var(--gutter)]">
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-none border-y border-l border-[#C5A049]/40 bg-[#EFE4C8] shadow-[0_32px_70px_-22px_rgba(138,104,50,0.32)] lg:aspect-[16/8.2]">
+            <div
+              className="relative aspect-[4/3] w-full overflow-hidden rounded-none border-y border-l border-[#C5A049]/40 bg-[#EFE4C8] shadow-[0_32px_70px_-22px_rgba(138,104,50,0.32)] touch-pan-y lg:aspect-[16/8.2]"
+              onTouchStart={(e) => {
+                const touch = e.touches[0];
+                if (touch) {
+                  touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+                }
+              }}
+              onTouchEnd={(e) => {
+                if (isDesktop || !touchStartRef.current || views.length <= 1) return;
+                const touch = e.changedTouches[0];
+                if (!touch) return;
+                const dx = touch.clientX - touchStartRef.current.x;
+                const dy = touch.clientY - touchStartRef.current.y;
+                touchStartRef.current = null;
+                if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+                  setAutoPausedUntil(Date.now() + 8000);
+                  setScrollPos((prev) => {
+                    const current = Math.round(prev);
+                    return dx < 0
+                      ? (current + 1) % views.length
+                      : (current - 1 + views.length) % views.length;
+                  });
+                }
+              }}
+            >
               {views.map((view, idx) => {
                 const delta = idx - scrollPos;
                 const absDelta = Math.abs(delta);
@@ -280,16 +336,44 @@ export function BanquetPreviewSection({
                 );
               })}
 
+              {/* Mobile Prev / Next Tap Controls */}
+              {views.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous banquet hall view"
+                    onClick={() => {
+                      setAutoPausedUntil(Date.now() + 8000);
+                      setScrollPos((prev) => (Math.round(prev) - 1 + views.length) % views.length);
+                    }}
+                    className="absolute left-2.5 top-1/2 z-10 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#C5A049]/45 bg-[#181615]/60 text-[#F9F6F0] backdrop-blur-sm transition-colors hover:bg-[#181615]/85 lg:hidden"
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next banquet hall view"
+                    onClick={() => {
+                      setAutoPausedUntil(Date.now() + 8000);
+                      setScrollPos((prev) => (Math.round(prev) + 1) % views.length);
+                    }}
+                    className="absolute right-2.5 top-1/2 z-10 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#C5A049]/45 bg-[#181615]/60 text-[#F9F6F0] backdrop-blur-sm transition-colors hover:bg-[#181615]/85 lg:hidden"
+                  >
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </>
+              )}
+
               {/* Floating Liquid Glass perspective caption bar */}
               <div
-                className="pointer-events-none absolute inset-x-4 bottom-4 flex items-center justify-between gap-4 md:inset-x-6 md:bottom-6"
+                className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between gap-4 sm:inset-x-4 sm:bottom-4 md:inset-x-6 md:bottom-6"
                 aria-hidden="true"
               >
-                <div className="liquid-glass-dark flex w-full items-center justify-between gap-4 rounded-full px-6 py-3">
-                  <p className="font-display italic text-base text-[#F9F6F0] md:text-lg">
+                <div className="liquid-glass-dark flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-2.5 sm:rounded-full sm:px-6 sm:py-3">
+                  <p className="font-display italic text-sm leading-snug text-[#F9F6F0] sm:text-base md:text-lg">
                     {activeView.caption}
                   </p>
-                  <span className="hidden shrink-0 font-sans text-[10.5px] uppercase tracking-[0.22em] text-[#E6C988] sm:inline-block">
+                  <span className="shrink-0 font-sans text-[10px] uppercase tracking-[0.2em] text-[#E6C988] sm:text-[10.5px] sm:tracking-[0.22em]">
                     0{activeIndex + 1} / 0{views.length}
                   </span>
                 </div>

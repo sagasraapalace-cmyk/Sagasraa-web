@@ -84,11 +84,15 @@ class GoldPhysicsGlobe {
   private _onResize!: () => void;
 
   constructor(container: HTMLElement) {
+    const isMobileOrLowPower =
+      typeof window !== "undefined" &&
+      (window.innerWidth < 768 || (navigator.hardwareConcurrency ?? 8) <= 4);
+
     this.container = container;
     this.config = {
       radius: 2.05,
-      gridSegments: 42,
-      coronaCount: 1100,
+      gridSegments: isMobileOrLowPower ? 30 : 42,
+      coronaCount: isMobileOrLowPower ? 550 : 1100,
       stiffness: 42.0,
       damping: 4.2,
       shockForce: 1.35,
@@ -160,16 +164,22 @@ class GoldPhysicsGlobe {
     this.camera = new THREE.PerspectiveCamera(40, w / Math.max(h, 1), 0.1, 100);
     this.camera.position.z = this._computeCameraZ(w, h);
 
+    const isMobileOrLowPower =
+      window.innerWidth < 768 || (navigator.hardwareConcurrency ?? 8) <= 4;
+
     this.renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: !isMobileOrLowPower,
       alpha: true,
-      powerPreference: "high-performance",
+      powerPreference: isMobileOrLowPower ? "default" : "high-performance",
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio || 1, isMobileOrLowPower ? 1.5 : 2)
+    );
     this.renderer.setSize(w, h);
     this.renderer.setClearColor(0x000000, 0);
     this.renderer.domElement.style.display = "block";
     this.renderer.domElement.style.cursor = "grab";
+    this.renderer.domElement.style.touchAction = "pan-y";
     this.container.appendChild(this.renderer.domElement);
 
     this.globeGroup = new THREE.Group();

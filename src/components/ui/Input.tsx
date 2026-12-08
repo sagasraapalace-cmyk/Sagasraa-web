@@ -36,6 +36,7 @@ export function Input({
       <input
         id={inputId}
         required={required}
+        suppressHydrationWarning
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : helperText ? helperId : undefined}
         className={clsx(

@@ -49,6 +49,7 @@ export function Textarea({
         rows={rows}
         maxLength={maxLength}
         required={required}
+        suppressHydrationWarning
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : helperText ? helperId : undefined}
         className={clsx(

@@ -39,9 +39,9 @@ export default async function PublicLayout({
         {children}
       </main>
       <SiteFooter settings={settings} />
-      <div className="h-16 md:hidden" aria-hidden="true" />
+      <div className="h-20 md:hidden" aria-hidden="true" />
       <FloatingConcierge whatsappUrl={whatsappUrl} />
-      <MobileQuickActionBar />
+      <MobileQuickActionBar whatsappUrl={whatsappUrl} />
       <GoldCursorHalo />
     </div>
   );

@@ -15,6 +15,8 @@ export function ChampagneMotes() {
     if (!container) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isMobileOrLowPower =
+      window.innerWidth < 768 || (navigator.hardwareConcurrency ?? 8) <= 4;
     const w = container.clientWidth || 1200;
     const h = container.clientHeight || 520;
 
@@ -23,16 +25,16 @@ export function ChampagneMotes() {
     camera.position.z = 8;
 
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: !isMobileOrLowPower,
       alpha: true,
-      powerPreference: "high-performance",
+      powerPreference: isMobileOrLowPower ? "default" : "high-performance",
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileOrLowPower ? 1.5 : 2));
     renderer.setSize(w, h);
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
 
-    const count = 110;
+    const count = isMobileOrLowPower ? 55 : 110;
     const positions = new Float32Array(count * 3);
     const scales = new Float32Array(count);
     const phases = new Float32Array(count);

@@ -33,7 +33,7 @@ export function FloatingConcierge({ whatsappUrl }: FloatingConciergeProps) {
   );
 
   const sharedClass = clsx(
-    "liquid-glass-dark fixed bottom-20 right-4 z-40 inline-flex items-center gap-2.5 rounded-full px-5 py-3 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#E6C988]/55 md:bottom-6 md:right-6",
+    "liquid-glass-dark fixed bottom-6 right-6 z-40 hidden items-center gap-2.5 rounded-full px-5 py-3 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-[#E6C988]/55 md:inline-flex",
     visible
       ? "pointer-events-auto translate-y-0 opacity-100"
       : "pointer-events-none translate-y-4 opacity-0"

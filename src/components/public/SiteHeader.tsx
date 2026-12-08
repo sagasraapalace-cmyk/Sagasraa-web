@@ -61,7 +61,7 @@ export function SiteHeader({ brandName, navItems }: SiteHeaderProps) {
         <div className="editorial-container flex h-full items-center justify-between gap-6">
           <Link
             href="/"
-            className="group inline-flex items-center gap-3 font-display text-[28px] md:text-[32px] font-semibold tracking-[0.14em] uppercase text-[#181615]"
+            className="group inline-flex items-center gap-2.5 sm:gap-3 font-display text-[22px] sm:text-[28px] md:text-[32px] font-semibold tracking-[0.12em] sm:tracking-[0.14em] uppercase text-[#181615]"
           >
             <BrandMark className="transition-transform duration-500 group-hover:scale-105" />
             <span>{brandName}</span>

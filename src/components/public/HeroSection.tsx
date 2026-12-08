@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { SectionContent } from "@/types/cms";
@@ -39,17 +40,17 @@ export function HeroSection({ content, media }: HeroSectionProps) {
   }
 
   return (
-    <section className="relative flex min-h-[82vh] flex-col justify-between overflow-hidden bg-[#161412] text-[#FDFBF7]">
+    <section className="relative flex min-h-[82svh] flex-col justify-between overflow-hidden bg-[#161412] text-[#FDFBF7]">
       {/* Full-bleed background photograph */}
       <div className="absolute inset-0">
-        <img
+        <Image
           src={imageSrc}
           alt={imageAlt}
-          fetchPriority="high"
-          loading="eager"
-          decoding="sync"
+          fill
+          priority
+          sizes="100vw"
           style={{ objectPosition: focalPoint }}
-          className="hero-ken-burns h-full w-full object-cover"
+          className="hero-ken-burns object-cover"
         />
         {/* Layered luxury scrim for contrast & depth */}
         <div
@@ -74,16 +75,16 @@ export function HeroSection({ content, media }: HeroSectionProps) {
       </div>
 
       {/* Main editorial hero content */}
-      <div className="editorial-container relative z-10 flex flex-1 items-center py-20 md:py-28">
-        <div className="hero-reveal max-w-3xl space-y-8">
+      <div className="editorial-container relative z-10 flex flex-1 items-center py-14 sm:py-20 md:py-28">
+        <div className="hero-reveal max-w-3xl space-y-6 sm:space-y-8">
           <p className="inline-flex items-center gap-3 font-sans text-[10.5px] font-medium uppercase tracking-[0.26em] text-[#E7CA7E]">
             <span className="inline-block h-[1px] w-7 bg-[#E7CA7E]" aria-hidden="true" />
             Maison Sagasraa &bull; Stay &amp; Banquet
           </p>
 
           <h1
-            className="font-display font-normal leading-[1.04] tracking-[-0.015em] text-[#FDFBF7]"
-            style={{ fontSize: "clamp(3.35rem, 6.8vw, 6.25rem)" }}
+            className="font-display font-normal leading-[1.06] tracking-[-0.015em] text-[#FDFBF7]"
+            style={{ fontSize: "clamp(2.35rem, 7vw, 6.25rem)" }}
           >
             {hasHighlight ? (
               <>

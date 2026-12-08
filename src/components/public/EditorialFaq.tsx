@@ -47,6 +47,7 @@ export function EditorialFaq({
                   <button
                     type="button"
                     aria-expanded={isOpen}
+                    suppressHydrationWarning
                     onClick={() => setOpenIdx(isOpen ? null : idx)}
                     className="flex w-full items-center justify-between gap-6 text-left"
                   >

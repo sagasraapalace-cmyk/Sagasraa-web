@@ -42,6 +42,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled}
+      suppressHydrationWarning
       className={clsx(
         "inline-flex items-center justify-center gap-2 rounded-control font-sans font-semibold tracking-normal transition-colors duration-200 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-55",
         variantClasses[variant],

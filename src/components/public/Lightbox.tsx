@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { MediaAsset } from "@/types/database";
 
@@ -18,6 +18,7 @@ export function Lightbox({
   onNavigate,
 }: LightboxProps) {
   const isOpen = activeIndex !== null && items[activeIndex] !== undefined;
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     if (!isOpen || activeIndex === null) return;
@@ -68,7 +69,30 @@ export function Lightbox({
       </div>
 
       {/* Main Image Stage */}
-      <div className="relative my-4 flex flex-1 items-center justify-center overflow-hidden">
+      <div
+        className="relative my-4 flex flex-1 items-center justify-center overflow-hidden touch-pan-y"
+        onTouchStart={(e) => {
+          const touch = e.touches[0];
+          if (touch) {
+            touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+          }
+        }}
+        onTouchEnd={(e) => {
+          if (!touchStartRef.current || items.length <= 1) return;
+          const touch = e.changedTouches[0];
+          if (!touch) return;
+          const dx = touch.clientX - touchStartRef.current.x;
+          const dy = touch.clientY - touchStartRef.current.y;
+          touchStartRef.current = null;
+          if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            if (dx < 0) {
+              onNavigate((activeIndex + 1) % items.length);
+            } else {
+              onNavigate((activeIndex - 1 + items.length) % items.length);
+            }
+          }
+        }}
+      >
         {items.length > 1 && (
           <button
             type="button"

@@ -42,6 +42,7 @@ export function Select({
       <select
         id={selectId}
         required={required}
+        suppressHydrationWarning
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
         className={clsx(
