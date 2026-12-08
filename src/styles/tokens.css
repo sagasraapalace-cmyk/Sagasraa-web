@@ -1,0 +1,88 @@
+/* ==========================================================================
+   SAGASRAA HOSPITALITY — PREMIUM WHITE GOLD DESIGN TOKENS
+   Warm ivory paper ground, warm near-black ink, and scarce directional white
+   gold light. Never flat yellow gold, never pure #FFFFFF, never #000000.
+   Display: Cormorant Garamond (400, 400 italic, 500)
+   Body & UI: Manrope (400, 500, 600)
+   ========================================================================== */
+
+:root {
+  /* Ground — Parisian Limestone & Warm Cream */
+  --bg: #F9F6F0;
+  --bg-alt: #F3ECE0;
+  --bg-raised: #FEFCF8;
+  --bg-dark: #181615;
+
+  /* Ink — Noir d'Encre */
+  --ink: #181615;
+  --ink-soft: #595247;
+  --ink-faint: rgba(24, 22, 21, 0.58);
+  --hairline: rgba(24, 22, 21, 0.14);
+
+  /* Champagne Doré — directional metallic light matching Lotus BrandMark */
+  --gold: #C5A049;
+  --gold-light: #E7CA7E;
+  --gold-deep: #A68232;
+  --gold-ramp: linear-gradient(
+    135deg,
+    #B5903D 0%,
+    #C9A24D 28%,
+    #F0DCA8 50%,
+    #C9A24D 72%,
+    #B5903D 100%
+  );
+  --gold-hairline: linear-gradient(
+    90deg,
+    transparent,
+    #B5903D 20%,
+    #F0DCA8 50%,
+    #B5903D 80%,
+    transparent
+  );
+
+  /* Semantic compatibility aliases for Tailwind utilities & Admin CMS */
+  --color-ivory: var(--bg);
+  --color-porcelain: var(--bg-raised);
+  --color-linen: var(--bg-alt);
+  --color-sandstone: #ECE5D8;
+  --color-stone: #D8CFC0;
+  --color-charcoal: var(--ink);
+  --color-graphite: var(--ink-soft);
+  --color-taupe: #6E6659;
+  --color-bronze: #C9A24D;
+  --color-bronze-deep: #A68232;
+  --color-champagne-metal: var(--gold);
+  --color-champagne-mist: var(--gold-light);
+  --color-walnut: #3E332A;
+  --color-walnut-night: var(--bg-dark);
+  --color-border: var(--hairline);
+  --color-success: #446B51;
+  --color-warning: #94652F;
+  --color-error: #9B4D45;
+
+  /* Type scale */
+  --display: clamp(3.5rem, 7vw, 6.5rem);
+  --h1: clamp(2.75rem, 4.8vw, 4.25rem);
+  --h2: clamp(2.1rem, 3.4vw, 3.1rem);
+  --body: 1.125rem;
+  --small: 0.875rem;
+  --label: 0.75rem;
+
+  /* Space */
+  --section-y: clamp(6rem, 11vw, 9rem);
+  --block-gap: clamp(2.5rem, 5vw, 4.5rem);
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --max-width: 1440px;
+
+  /* Shape & Motion */
+  --radius-brand: 2px;
+  --radius-control: 2px;
+  --radius-card: 2px;
+  --ease-luxury: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-cinema: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-reveal: 800ms;
+  --dur-hover: 400ms;
+
+  /* Accessible focus ring — warm ink contrast, never gold alone */
+  --focus-ring: 0 0 0 2px #F7F3EA, 0 0 0 4px #1A1917;
+}

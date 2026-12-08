@@ -1,0 +1,432 @@
+@import "../styles/tokens.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-display: "Playfair Display";
+    --font-sans-ui: "Inter";
+  }
+
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans-ui), system-ui, -apple-system, sans-serif;
+    font-size: var(--body);
+    line-height: 1.68;
+    letter-spacing: -0.005em;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display), Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+    font-optical-sizing: auto;
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+}
+
+@layer components {
+  /* Directional white gold text — reserved strictly for 1 italic display word or 1 numeral */
+  .gold-text {
+    background: var(--gold-ramp);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Directional white gold hairline rule */
+  .gold-rule {
+    height: 1px;
+    width: 100%;
+    border: 0;
+    background: var(--gold-hairline);
+  }
+
+  /* French Boiserie double-hairline architectural frame */
+  .frame-boiserie {
+    position: relative;
+    padding: 6px;
+    border: 1px solid rgba(197, 160, 73, 0.42);
+    background: rgba(254, 252, 248, 0.6);
+  }
+
+  /* Centered French ornamental fleuron divider */
+  .fleuron-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    color: var(--gold-deep);
+  }
+
+  .fleuron-divider::before,
+  .fleuron-divider::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    max-width: 120px;
+    background: var(--gold-hairline);
+  }
+
+  /* Liquid Glass — luminous frosted limestone with specular rim */
+  .liquid-glass {
+    background: linear-gradient(
+      135deg,
+      rgba(252, 249, 243, 0.86) 0%,
+      rgba(249, 246, 240, 0.74) 100%
+    );
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.85),
+      inset 0 -1px 1px rgba(197, 160, 73, 0.16),
+      0 18px 40px -14px rgba(24, 22, 21, 0.14);
+  }
+
+  .liquid-glass-dark {
+    background: linear-gradient(
+      135deg,
+      rgba(34, 30, 27, 0.62) 0%,
+      rgba(24, 22, 21, 0.44) 100%
+    );
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(230, 201, 136, 0.28);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.22),
+      0 20px 44px -12px rgba(0, 0, 0, 0.35);
+  }
+
+  @supports not (backdrop-filter: blur(1px)) {
+    .liquid-glass {
+      background: rgba(249, 246, 240, 0.94);
+    }
+    .liquid-glass-dark {
+      background: rgba(24, 22, 21, 0.92);
+    }
+  }
+
+  /* Architectural ghost pill CTA — Aman/Taj/Six Senses editorial feel */
+  .btn-luxury {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 46px;
+    padding: 0.875rem 1.85rem;
+    border-radius: 999px;
+    border: 1px solid rgba(41, 37, 36, 0.3);
+    background-color: transparent;
+    color: #181615;
+    font-family: var(--font-sans-ui), system-ui, sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition:
+      background-color 500ms var(--ease-luxury),
+      border-color 500ms var(--ease-luxury),
+      color 500ms var(--ease-luxury);
+  }
+
+  .btn-luxury:hover {
+    background-color: #1c1917;
+    border-color: #1c1917;
+    color: #fafaf9;
+  }
+
+  .btn-luxury:active {
+    opacity: 0.9;
+    transition-duration: 80ms;
+  }
+
+  /* Champagne ghost/satin pill CTA for dark hero/overlay surfaces */
+  .btn-gold {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 46px;
+    padding: 0.875rem 1.85rem;
+    border-radius: 999px;
+    border: 1px solid rgba(230, 201, 136, 0.65);
+    background-color: rgba(230, 201, 136, 0.14);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #F9F6F0;
+    font-family: var(--font-sans-ui), system-ui, sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition:
+      background-color 500ms var(--ease-luxury),
+      border-color 500ms var(--ease-luxury),
+      color 500ms var(--ease-luxury);
+  }
+
+  .btn-gold:hover {
+    background-color: #E6C988;
+    border-color: #E6C988;
+    color: #181615;
+  }
+
+  /* Hairline ghost pill CTA for dark photographic overlays */
+  .btn-glass {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 46px;
+    padding: 0.875rem 1.85rem;
+    border-radius: 999px;
+    border: 1px solid rgba(249, 246, 240, 0.32);
+    background-color: transparent;
+    color: #F9F6F0;
+    font-family: var(--font-sans-ui), system-ui, sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition:
+      background-color 500ms var(--ease-luxury),
+      border-color 500ms var(--ease-luxury),
+      color 500ms var(--ease-luxury);
+  }
+
+  .btn-glass:hover {
+    background-color: rgba(249, 246, 240, 0.1);
+    border-color: rgba(230, 201, 136, 0.7);
+    color: #E6C988;
+  }
+
+  /* Quiet hairline text link with left-to-right drawn underline */
+  .link-editorial {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-sans-ui), system-ui, sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .link-editorial::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 6px;
+    height: 1px;
+    background-color: var(--ink);
+    opacity: 0.35;
+    transform: scaleX(1);
+    transform-origin: left center;
+    transition: opacity var(--dur-hover) var(--ease-luxury);
+  }
+
+  .link-editorial:hover::after,
+  .link-editorial:focus-visible::after {
+    opacity: 1;
+  }
+
+  /* Light editorial link for dark walnut sections */
+  .link-editorial-light {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    font-family: var(--font-sans-ui), system-ui, sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #E8C97A;
+  }
+
+  .link-editorial-light::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 6px;
+    height: 1px;
+    background-color: #E8C97A;
+    opacity: 0.45;
+    transform: scaleX(1);
+    transform-origin: left center;
+    transition: opacity var(--dur-hover) var(--ease-luxury);
+  }
+
+  .link-editorial-light:hover::after,
+  .link-editorial-light:focus-visible::after {
+    opacity: 1;
+  }
+
+  .eyebrow-luxury {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-family: var(--font-sans-ui), system-ui, sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+  }
+
+  .eyebrow-luxury::before {
+    content: "";
+    display: inline-block;
+    width: 1.75rem;
+    height: 1px;
+    background: linear-gradient(90deg, var(--gold-deep), var(--gold-light));
+  }
+}
+
+@layer utilities {
+  .editorial-container {
+    width: 100%;
+    max-width: var(--max-width);
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: var(--gutter);
+    padding-right: var(--gutter);
+  }
+
+  .section-padding {
+    padding-top: var(--section-y);
+    padding-bottom: var(--section-y);
+  }
+
+  .eyebrow-label {
+    font-family: var(--font-sans-ui), system-ui, sans-serif;
+    font-size: var(--small);
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+
+  .tabular-figures {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .prose-measure {
+    max-width: 66ch;
+  }
+
+  /* Classical architectural archway frame */
+  .arch-frame {
+    border-top-left-radius: 999px;
+    border-top-right-radius: 999px;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  /* Delicate vertical architectural marginalia */
+  .writing-vertical {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+  }
+}
+
+@keyframes slowSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.seal-spin {
+  animation: slowSpin 38s linear infinite;
+}
+
+/* Single orchestrated editorial fade-rise on hero load */
+@keyframes editorialRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Subtle slow cinematic Ken Burns drift on hero backdrop */
+@keyframes heroZoom {
+  0% {
+    transform: scale(1.01);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1.01);
+  }
+}
+
+.hero-reveal {
+  animation: editorialRise var(--dur-reveal) var(--ease-luxury) both;
+}
+
+.hero-ken-burns {
+  animation: heroZoom 22s ease-in-out infinite;
+}
+
+/* Subtle metallic sheen sweep on primary buttons */
+.btn-luxury::before,
+.btn-gold::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-110%) skewX(-18deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.24) 50%,
+    transparent 100%
+  );
+  transition: transform 650ms var(--ease-luxury);
+  pointer-events: none;
+}
+
+.btn-luxury:hover::before,
+.btn-gold:hover::before {
+  transform: translateX(120%) skewX(-18deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
