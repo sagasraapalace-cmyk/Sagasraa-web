@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { MessageCircle, Phone, AlertTriangle, Copy, Check } from "lucide-react";
+import { MessageCircle, Phone, AlertTriangle, Copy, Check, Send } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
@@ -47,6 +47,7 @@ export function BanquetEnquiryForm({
   const today = useMemo(() => getLocalTodayIso(), []);
 
   const [contactName, setContactName] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
   const [eventType, setEventType] = useState("");
   const [eventDate, setEventDate] = useState("");
   const [guestCount, setGuestCount] = useState("");
@@ -54,6 +55,8 @@ export function BanquetEnquiryForm({
   const [requirements, setRequirements] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [preparedUrl, setPreparedUrl] = useState<string | null>(null);
+  const [querySubmitted, setQuerySubmitted] = useState(false);
+  const [submittingQuery, setSubmittingQuery] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const hasValidWhatsApp = isValidWhatsAppNumber(whatsappNumber);
@@ -83,10 +86,10 @@ export function BanquetEnquiryForm({
     ]
   );
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitEnquiry = async (mode: "whatsapp" | "query") => {
     setErrors({});
     setPreparedUrl(null);
+    setQuerySubmitted(false);
 
     const parsed = banquetEnquirySchema.safeParse({
       contactName,
@@ -112,6 +115,47 @@ export function BanquetEnquiryForm({
       return;
     }
 
+    const payloadWithContact = {
+      ...parsed.data,
+      ...(contactPhone.trim() ? { contactPhone: contactPhone.trim() } : {}),
+    };
+
+    if (mode === "query") {
+      setSubmittingQuery(true);
+      try {
+        const res = await fetch("/api/enquiries", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            enquiryType: "banquet",
+            guestName: parsed.data.contactName,
+            directSubmit: true,
+            payload: payloadWithContact,
+          }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          stored?: boolean;
+          error?: string;
+        };
+        if (!res.ok || !data.stored) {
+          setErrors({
+            form:
+              data.error ||
+              "Could not submit your query right now. Please try WhatsApp or call us directly.",
+          });
+          return;
+        }
+        setQuerySubmitted(true);
+      } catch {
+        setErrors({
+          form: "Network error while sending query. Please try WhatsApp or call us directly.",
+        });
+      } finally {
+        setSubmittingQuery(false);
+      }
+      return;
+    }
+
     const message = buildEventWhatsAppMessage(
       {
         contactName: parsed.data.contactName,
@@ -132,7 +176,7 @@ export function BanquetEnquiryForm({
           body: JSON.stringify({
             enquiryType: "banquet",
             guestName: parsed.data.contactName,
-            payload: parsed.data,
+            payload: payloadWithContact,
           }),
         });
       } catch {
@@ -197,17 +241,35 @@ export function BanquetEnquiryForm({
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
-        <Input
-          label="Contact Name"
-          name="contactName"
-          required
-          autoComplete="name"
-          placeholder="Enter your name"
-          value={contactName}
-          onChange={(e) => setContactName(e.target.value)}
-          error={errors.contactName}
-        />
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submitEnquiry(hasValidWhatsApp ? "whatsapp" : "query");
+        }}
+        noValidate
+        className="mt-6 space-y-5"
+      >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Input
+            label="Contact Name"
+            name="contactName"
+            required
+            autoComplete="name"
+            placeholder="Enter your name"
+            value={contactName}
+            onChange={(e) => setContactName(e.target.value)}
+            error={errors.contactName}
+          />
+          <Input
+            label="Phone Number (optional)"
+            name="contactPhone"
+            type="tel"
+            autoComplete="tel"
+            placeholder="For callback if sending via query section"
+            value={contactPhone}
+            onChange={(e) => setContactPhone(e.target.value)}
+          />
+        </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Select
@@ -277,17 +339,29 @@ export function BanquetEnquiryForm({
           </p>
         )}
 
-        <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
           <Button
-            type="submit"
+            type="button"
             size="lg"
-            disabled={!hasValidWhatsApp}
+            disabled={!hasValidWhatsApp || submittingQuery}
+            onClick={() => void submitEnquiry("whatsapp")}
             className="sm:flex-1"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
-            <span>Send Event Enquiry on WhatsApp</span>
+            <span>Send on WhatsApp</span>
           </Button>
-          <Button type="button" variant="secondary" size="lg" onClick={handleCopy}>
+          <Button
+            type="button"
+            variant="secondary"
+            size="lg"
+            disabled={submittingQuery}
+            onClick={() => void submitEnquiry("query")}
+            className="sm:flex-1"
+          >
+            <Send className="h-4 w-4" aria-hidden="true" />
+            <span>{submittingQuery ? "Sending..." : "Send via Query Section"}</span>
+          </Button>
+          <Button type="button" variant="ghost" size="lg" onClick={handleCopy}>
             {copied ? (
               <>
                 <Check className="h-4 w-4 text-status-success" aria-hidden="true" />
@@ -301,6 +375,21 @@ export function BanquetEnquiryForm({
             )}
           </Button>
         </div>
+
+        {querySubmitted && (
+          <div
+            role="status"
+            className="rounded-control border border-status-success/30 bg-status-success/10 p-4 text-sm text-charcoal space-y-1"
+          >
+            <p className="font-medium">
+              Your event enquiry has been sent directly to the Sagasraa admin panel.
+            </p>
+            <p className="text-xs text-graphite">
+              Our team will review your event details and reach out shortly to confirm
+              availability.
+            </p>
+          </div>
+        )}
 
         {preparedUrl && (
           <div

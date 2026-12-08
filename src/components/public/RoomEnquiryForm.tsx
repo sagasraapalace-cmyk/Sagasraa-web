@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { MessageCircle, Phone, AlertTriangle, Copy, Check } from "lucide-react";
+import { MessageCircle, Phone, AlertTriangle, Copy, Check, Send } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
@@ -42,6 +42,7 @@ export function RoomEnquiryForm({
   const tomorrow = useMemo(() => getLocalTomorrowIso(), []);
 
   const [guestName, setGuestName] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
   const [checkIn, setCheckIn] = useState(today);
   const [checkOut, setCheckOut] = useState(tomorrow);
   const [adults, setAdults] = useState("2");
@@ -51,6 +52,8 @@ export function RoomEnquiryForm({
   const [specialRequest, setSpecialRequest] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [preparedUrl, setPreparedUrl] = useState<string | null>(null);
+  const [querySubmitted, setQuerySubmitted] = useState(false);
+  const [submittingQuery, setSubmittingQuery] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const nights = calculateNights(checkIn, checkOut);
@@ -92,10 +95,10 @@ export function RoomEnquiryForm({
     return { value: String(n), label: `${n} Room${n > 1 ? "s" : ""}` };
   });
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitEnquiry = async (mode: "whatsapp" | "query") => {
     setErrors({});
     setPreparedUrl(null);
+    setQuerySubmitted(false);
 
     const schema = createRoomEnquirySchema(maxRooms);
     const parsed = schema.safeParse({
@@ -124,6 +127,47 @@ export function RoomEnquiryForm({
       return;
     }
 
+    const payloadWithContact = {
+      ...parsed.data,
+      ...(contactPhone.trim() ? { contactPhone: contactPhone.trim() } : {}),
+    };
+
+    if (mode === "query") {
+      setSubmittingQuery(true);
+      try {
+        const res = await fetch("/api/enquiries", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            enquiryType: "room",
+            guestName: parsed.data.guestName,
+            directSubmit: true,
+            payload: payloadWithContact,
+          }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          stored?: boolean;
+          error?: string;
+        };
+        if (!res.ok || !data.stored) {
+          setErrors({
+            form:
+              data.error ||
+              "Could not submit your query right now. Please try WhatsApp or call us directly.",
+          });
+          return;
+        }
+        setQuerySubmitted(true);
+      } catch {
+        setErrors({
+          form: "Network error while sending query. Please try WhatsApp or call us directly.",
+        });
+      } finally {
+        setSubmittingQuery(false);
+      }
+      return;
+    }
+
     const message = buildRoomWhatsAppMessage(
       {
         guestName: parsed.data.guestName,
@@ -147,7 +191,7 @@ export function RoomEnquiryForm({
           body: JSON.stringify({
             enquiryType: "room",
             guestName: parsed.data.guestName,
-            payload: parsed.data,
+            payload: payloadWithContact,
           }),
         });
       } catch {
@@ -212,17 +256,35 @@ export function RoomEnquiryForm({
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
-        <Input
-          label="Guest Full Name"
-          name="guestName"
-          required
-          autoComplete="name"
-          placeholder="Enter your full name"
-          value={guestName}
-          onChange={(e) => setGuestName(e.target.value)}
-          error={errors.guestName}
-        />
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submitEnquiry(hasValidWhatsApp ? "whatsapp" : "query");
+        }}
+        noValidate
+        className="mt-6 space-y-5"
+      >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Input
+            label="Guest Full Name"
+            name="guestName"
+            required
+            autoComplete="name"
+            placeholder="Enter your full name"
+            value={guestName}
+            onChange={(e) => setGuestName(e.target.value)}
+            error={errors.guestName}
+          />
+          <Input
+            label="Phone Number (optional)"
+            name="contactPhone"
+            type="tel"
+            autoComplete="tel"
+            placeholder="For callback if sending via query section"
+            value={contactPhone}
+            onChange={(e) => setContactPhone(e.target.value)}
+          />
+        </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Input
@@ -337,19 +399,31 @@ export function RoomEnquiryForm({
           </p>
         )}
 
-        <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
           <Button
-            type="submit"
+            type="button"
             size="lg"
-            disabled={!hasValidWhatsApp}
+            disabled={!hasValidWhatsApp || submittingQuery}
+            onClick={() => void submitEnquiry("whatsapp")}
             className="sm:flex-1"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
-            <span>Send Room Enquiry on WhatsApp</span>
+            <span>Send on WhatsApp</span>
           </Button>
           <Button
             type="button"
             variant="secondary"
+            size="lg"
+            disabled={submittingQuery}
+            onClick={() => void submitEnquiry("query")}
+            className="sm:flex-1"
+          >
+            <Send className="h-4 w-4" aria-hidden="true" />
+            <span>{submittingQuery ? "Sending..." : "Send via Query Section"}</span>
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
             size="lg"
             onClick={handleCopyMessage}
           >
@@ -366,6 +440,21 @@ export function RoomEnquiryForm({
             )}
           </Button>
         </div>
+
+        {querySubmitted && (
+          <div
+            role="status"
+            className="rounded-control border border-status-success/30 bg-status-success/10 p-4 text-sm text-charcoal space-y-1"
+          >
+            <p className="font-medium">
+              Your room enquiry has been sent directly to the Sagasraa admin panel.
+            </p>
+            <p className="text-xs text-graphite">
+              Our team will review your dates and reach out shortly to confirm availability
+              and tariff.
+            </p>
+          </div>
+        )}
 
         {preparedUrl && (
           <div

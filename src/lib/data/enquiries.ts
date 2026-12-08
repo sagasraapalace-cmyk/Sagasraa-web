@@ -1,12 +1,12 @@
-import { createSupabaseServerClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { isSupabaseConfigured } from "@/lib/supabase/server";
 import type { EnquiryRecord } from "@/types/database";
 
 export async function getAdminEnquiries(): Promise<EnquiryRecord[]> {
-  if (!isSupabaseConfigured()) return [];
+  if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) return [];
 
   try {
-    const supabase = await createSupabaseServerClient();
-    if (!supabase) return [];
+    const supabase = createSupabaseAdminClient();
 
     const { data, error } = await supabase
       .from("enquiries")

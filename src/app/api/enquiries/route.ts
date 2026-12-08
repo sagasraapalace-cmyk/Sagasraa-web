@@ -9,7 +9,16 @@ const WINDOW_MS = 10 * 60 * 1000;
 const MAX_REQUESTS_PER_WINDOW = 10;
 
 export async function POST(request: NextRequest) {
-  if (!isSupabaseConfigured() || process.env.NEXT_PUBLIC_STORE_ENQUIRIES !== "true") {
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object") {
+    return NextResponse.json({ error: "Invalid request payload." }, { status: 400 });
+  }
+
+  const directSubmit = body.directSubmit === true;
+  if (
+    !isSupabaseConfigured() ||
+    (!directSubmit && process.env.NEXT_PUBLIC_STORE_ENQUIRIES !== "true")
+  ) {
     return NextResponse.json({ stored: false }, { status: 200 });
   }
 
@@ -29,7 +38,6 @@ export async function POST(request: NextRequest) {
     rateBucket.set(ip, { count: 1, resetAt: now + WINDOW_MS });
   }
 
-  const body = await request.json();
   const enquiryType = body.enquiryType === "banquet" ? "banquet" : "room";
   const guestName = sanitizePlainText(body.guestName, 100);
 
@@ -39,15 +47,25 @@ export async function POST(request: NextRequest) {
 
   try {
     const adminClient = createSupabaseAdminClient();
-    await adminClient.from("enquiries").insert({
+    const { error } = await adminClient.from("enquiries").insert({
       enquiry_type: enquiryType,
       guest_name: guestName,
       payload: typeof body.payload === "object" && body.payload ? body.payload : {},
       consent_recorded: true,
     });
 
+    if (error) {
+      return NextResponse.json(
+        { stored: false, error: "Could not save enquiry. Please try again." },
+        { status: 500 }
+      );
+    }
+
     return NextResponse.json({ stored: true }, { status: 201 });
   } catch {
-    return NextResponse.json({ stored: false }, { status: 500 });
+    return NextResponse.json(
+      { stored: false, error: "Could not save enquiry. Please try again." },
+      { status: 500 }
+    );
   }
 }
