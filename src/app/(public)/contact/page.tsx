@@ -176,18 +176,20 @@ export default async function ContactPage() {
                 Arrival &amp; Directions
               </h2>
 
-              {addressLines.length > 0 ? (
+              {addressLines.length > 0 || safeMapUrl ? (
                 <div className="space-y-6">
-                  <div className="flex items-start gap-3 text-base text-[#595247]">
-                    <MapPin className="mt-1 h-4 w-4 shrink-0 text-[#A68232]" strokeWidth={1.15} aria-hidden="true" />
-                    <div className="space-y-1">
-                      {addressLines.map((line) => (
-                        <p key={line}>{line}</p>
-                      ))}
+                  {addressLines.length > 0 && (
+                    <div className="flex items-start gap-3 text-base text-[#595247]">
+                      <MapPin className="mt-1 h-4 w-4 shrink-0 text-[#A68232]" strokeWidth={1.15} aria-hidden="true" />
+                      <div className="space-y-1">
+                        {addressLines.map((line) => (
+                          <p key={line}>{line}</p>
+                        ))}
+                      </div>
                     </div>
-                  </div>
+                  )}
                   <div className="flex flex-wrap items-center gap-4">
-                    <CopyAddressButton address={fullAddress} />
+                    {addressLines.length > 0 && <CopyAddressButton address={fullAddress} />}
                     {safeMapUrl && (
                       <a
                         href={safeMapUrl}
@@ -195,6 +197,7 @@ export default async function ContactPage() {
                         rel="noopener noreferrer"
                         className="link-editorial gap-2"
                       >
+                        <MapPin className="h-4 w-4 shrink-0 text-[#A68232]" strokeWidth={1.15} aria-hidden="true" />
                         <span>Open in Google Maps</span>
                         <ArrowRight className="h-4 w-4" strokeWidth={1.15} aria-hidden="true" />
                       </a>

@@ -72,7 +72,7 @@ export function EditorialIntroSection({
                     />
                   </div>
                   <span className="writing-vertical hidden pt-10 font-sans text-[10.5px] uppercase tracking-[0.26em] text-[#A68232] sm:inline-block">
-                    Architecture · Night Entrance
+                    Architecture · Main Entrance
                   </span>
                 </div>
                 <HospitalitySeal className="hidden sm:flex absolute -left-8 top-14 z-10" />
